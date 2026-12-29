@@ -28,7 +28,7 @@
 #' @importFrom fs path_abs
 #' @importFrom quarto quarto_version
 #' @importFrom rlang abort is_interactive
-#' @importFrom usethis create_package
+#' @importFrom usethis create_package ui_info
 #'
 #' @details Requires an internet connection on first use to download templates
 #' from `rum_templates`; downloaded templates are cached locally for offline use
@@ -168,6 +168,11 @@ make_package <- function(
   }
 
   .add_rum_Rbuildignore(path = path)
+
+  ui_info(paste0(
+    "If this package involves PHI or sensitive data, disable cloud-based AI ",
+    "coding assistants or use an institution-approved environment."
+  ))
 
   invisible(NULL)
 }

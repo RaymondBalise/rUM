@@ -10,6 +10,7 @@
 
 ## Enhancements
 + `make_project()` and `make_package()` accept case-insensitive `type` values (`"Quarto"`, `"q"`, `"qmd"`, `"R"`, `"rmd"`, `"R Markdown"`), check external template availability and existing `analysis.*` files before modifying `.Rproj` skeletons, gate `quarto_version()` checks strictly to Quarto vignettes, and configure `.Rbuildignore` for agent, decision log, and `do_everything_summary.RData` files.
++ `make_project()` and `make_package()` print a one-time setup reminder to disable cloud-based AI coding assistants (or use an institution-approved environment) when working with PHI or sensitive data.
 + `make_project()` into an existing folder is now non-destructive by default (`overwrite = FALSE` preserves existing `.Rproj`, `.gitignore`, `README.md`, `custom.scss`, and agent instruction files while adding missing scaffold assets).
 + R Markdown vignette templates now use `bookdown::html_vignette2` (with `bookdown` added to `Suggests`) so `\@ref()` table and figure cross-references resolve cleanly, and Quarto templates open external links in a new tab by default (`link-external-newwindow: true`, #93, #98).
 + Enhanced `.gitignore` templates now ignore `*.arrow` (#102), additional SAS/tabular/database formats (`*.sas7bndx`, `*.xpt`, `*.sd2`, `*.sd7`, `*.ssd*`, `*.tsv`, `*.dat`, `*.db`, `*.sqlite*`, `*.duckdb`, #100), `data-raw/`, `raw-data/`, and Quarto `*_files/` artifact directories while keeping slide `clean_title_page.html` assets trackable.

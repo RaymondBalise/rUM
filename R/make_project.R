@@ -28,7 +28,7 @@
 #' @importFrom lifecycle deprecate_warn
 #' @importFrom quarto quarto_version
 #' @importFrom rlang abort is_interactive
-#' @importFrom usethis create_project
+#' @importFrom usethis create_project ui_info
 #'
 #' @details Behind the scenes, this function is used by `research_project.dcf`
 #' when a user selects New project... > New Directory > rUM Research Project
@@ -157,6 +157,11 @@ make_project <- function(
       overwrite = TRUE
     )
   }
+
+  ui_info(paste0(
+    "If this project involves PHI or sensitive data, disable cloud-based AI ",
+    "coding assistants or use an institution-approved environment."
+  ))
 
   invisible(NULL)
 }
