@@ -1,0 +1,200 @@
+---
+title: "12. Make a Book"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{12. Make a Book}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+## Introduction
+
+It is possible to organize a set of Quarto documents into book chapters. These documents can be rendered as an electronic book in EPUB format (for a dedicated reader from Amazon, Kobo, or BOOX), a multi-chapter PDF, or an interactive online book that you can view with a web browser. Beyond writing a manuscript, this ability is particularly useful when taking notes from a textbook or organizing course notes. Minimally, to make a Quarto book, all you need to add is a text file named **\_quarto.yml** to specify the chapter names and a few details. `rUM` provides a function `make_book()` that does more than just add in that file. It makes a new project that contains the skeleton for a book, which includes code to make a book-wide reference list, and it adds guidance to help an AI build a glossary page defining any terms you choose.
+
+## Making a Book
+
+To make a book project, specify where you want the book saved. For example, `rUM::make_book("~/Documents/bst623notes")` will make a new book called **bst623notes** in that folder. The folder will contain several Quarto files, the **\_quarto.yml** file that describes the organization of these files, and a bunch more files and folders that are described below. 
+
++----------------------+-------------------------------------------------------+
+| File                 | What is it?                                           |
++:=====================+:======================================================+
+| **index.qmd**        | The landing page/preface of the book                  |
++----------------------+-------------------------------------------------------+
+| **\_quarto.yml**     | Information for building the book                     |
++----------------------+-------------------------------------------------------+
+| | **chapter_01.qmd** |                                                       |
+| | **chapter_02.qmd** | Book chapters                                         |
+| | **chapter_03.qmd** |                                                       |
++----------------------+-------------------------------------------------------+
+| **references.qmd**   | Optional page holding your references/bibliography    |
++----------------------+-------------------------------------------------------+
+| | **part_01.qmd**    | Optional section headings for sets of chapters        |
+| | **part_02.qmd**    |                                                       |
++----------------------+-------------------------------------------------------+
+| **glossary.qmd**     | Optional glossary page holding word/topic definitions |
++----------------------+-------------------------------------------------------+
+| | **AGENTS.md**      | These are optional configuration                      |
+| | **CLAUDE.md**      | files to help if you work with generative AI.         |
+| | **GEMINI.md**      | If you don't use AI, you can delete them.             |
++----------------------+-------------------------------------------------------+
+| **references.bib**   | A text file for bibliography citations that you add.  |
++----------------------+-------------------------------------------------------+
+| **custom.scss**      | Styling information for the appearance of pages.      |
++----------------------+-------------------------------------------------------+
+| **cover.png**        | An image of the EPUB logo that you can replace with   |
+|                      | the cover of your book.                               |
++----------------------+-------------------------------------------------------+
+| **.gitignore**       | A file to tell Git not to track some files            |
++----------------------+-------------------------------------------------------+
+
++----------------------+-------------------------------------------------------+
+| Folders/Directories  | What does it contain?                                 |
++:=====================+:======================================================+
+| **bib**              | Bibliography details.                                 |
++----------------------+-------------------------------------------------------+
+| **data**             |  Any of your data (it is ignored by Git)              |
++----------------------+-------------------------------------------------------+
+| **images**           |  Any of your images                                   |
++----------------------+-------------------------------------------------------+
+| **R**                |  Any of your R code                                   |
++----------------------+-------------------------------------------------------+
+
+### Organizing Chapters
+
+The details of the chapters' organization are stored in a text file, **\_quarto.yml**, which is written using YAML-style formatting. That is, the details are written as **key:** **value** pairs with lots of indenting.
+Open the **\_quarto.yml** file and you will see a key called **project:**, and below it, indented two spaces, is a key called **type:**, which says this is a **book**. Below that is another key, which is called **book:**. Below it, indented two spaces, you will see other key details like the **title:**, **author:**, and **chapters:**.  
+
+```
+project:
+  type: book
+
+book:
+  title: "Some book"
+  author: "Some author"
+  date: last-modified
+  downloads: [pdf, epub]
+  chapters:
+    - index.qmd
+    - introduction.qmd
+    - part: part_one.qmd
+      chapters:
+        - chapter_01.qmd
+        - chapter_02.qmd
+    - part: part_two.qmd
+      chapters:
+        - chapter_03.qmd
+    - glossary.qmd
+    - references.qmd
+```
+
+Remember that the indenting matters! When you modify this file, be sure to remember that YAML wants two-space indenting. If you want to add more chapters to your book, you create new **.qmd** files and then list them here in the correct order. Notice the indenting of **index.qmd**, **glossary.qmd**, and **references.qmd**. If your book does not contain sections, remove these lines:
+
+```
+    - part: part_one.qmd
+      chapters:
+```
+
+and fix the indenting so that page looks something like:
+
+```
+book:
+  title: "Some book"
+  author: "Some author"
+  date: last-modified
+  downloads: [pdf, epub]
+  chapters:
+    - index.qmd
+    - chapter_01.qmd
+    - chapter_02.qmd
+    - chapter_03.qmd
+    - glossary.qmd
+    - references.qmd    
+```
+
+If you want to add in more sections, be sure to respect the indenting:
+
+```
+book:
+  title: "Some book"
+  author: "Some author"
+  date: last-modified
+  downloads: [pdf, epub]
+  chapters:
+    - index.qmd
+    - introduction.qmd
+    - part: part_one.qmd
+      chapters:
+        - chapter_01.qmd
+        - chapter_02.qmd
+        - chapter_03.qmd
+    - part: part_two.qmd
+      chapters:
+        - chapter_04.qmd
+        - chapter_05.qmd
+    - glossary.qmd
+    - references.qmd
+```
+### Adding Bibliography Details
+
+By default, Quarto wants to make specific bibliography files for each **.qmd** file. This can be done with some version of `knitr::write_bib()`. The **index.qmd** and **chapter** files that are created with `make_book()` have code at the bottom of the pages that adds citations to a master list, and the code in the **references.qmd** file reads those details and makes a master bibliography. Leave the code in the `{r bibliography-stuff}` chunks unmodified **_at the bottom of the pages_**. When you add new chapters, copy the `{r bibliography-stuff}` chunk from **chapter_01.qmd** to the bottom of each new chapter.
+
+## Adding to the Glossary
+### With Posit Assistant
+If you are working in Posit Assistant, you can easily create glossary entries with hyperlinks. Tell it where to find the words that belong in the glossary and give it your definition. For example, I want to add a glossary definition for agentic AI on line 21 of the file called chapter_03.qmd, which I am writing:
+
+> This type of AI is called <mark>agentic AI</mark>, which refers more broadly to AI technology that executes complex workflows.
+
+I can tell Posit Assistant:
+
+> From line 21, add a glossary entry for "agentic AI" meaning: Executes complex workflows using many agents or tools to build entire websites, draft completed reports filled with text, graphics, and images, or complete other multistep workflows.
+
+It will modify the sentence to add the hyperlink:
+
+> This type of AI is called <mark>`[agentic AI](glossary.qmd#agentic-ai){#agentic-ai-ch03}`{style="background: transparent;"}</mark>, which refers more broadly to AI technology that executes complex workflows.
+
+and it will add the details to the glossary:
+
+> `# Glossary {.unnumbered}`
+>
+> `## Agentic AI {#agentic-ai}`
+>
+>Executes complex workflows using many agents or tools to build entire websites,
+draft completed reports filled with text, graphics, and images, or complete
+other multistep workflows.
+>
+>`[Back to this term in Chapter 3](chapter_03.qmd#agentic-ai-ch03)`
+
+
+### Without Posit Assistant
+
+To add the links by hand, use the syntax shown above.
+
+An identifier such as `thingy`, written as `{#thingy}`, acts as an anchor:
+a named spot that a link can jump to. The identifier itself doesn't appear
+on the rendered page.
+
+In the glossary file, `## Agentic AI {#agentic-ai}` is a section heading
+with the identifier `agentic-ai`. That identifier is used as the hyperlink's destination.
+
+To understand how to link from the chapter to the glossary, break
+`[agentic AI](glossary.qmd#agentic-ai){#agentic-ai-ch03}` into parts:
+
+- `[agentic AI]`: the text inside `[ ]` is the visible, clickable link text.
+- `(glossary.qmd#agentic-ai)`: the link target. It points to the
+  `agentic-ai` anchor in `glossary.qmd`.
+- `{#agentic-ai-ch03}`: gives this link its own anchor, so the glossary can
+  link back to this spot.
+
+This line in the glossary works similarly:
+`[Back to this term in Chapter 3](chapter_03.qmd#agentic-ai-ch03)`
+
+- `[Back to this term in Chapter 3]`: the visible, clickable link text.
+- `(chapter_03.qmd#agentic-ai-ch03)`: the link target. It points back to the
+  `agentic-ai-ch03` anchor in `chapter_03.qmd`.
